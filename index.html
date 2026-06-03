@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBG Poem Arrangement</title>
+    <!-- Importing Fonts: Inter, Lexend Zetta, and EB Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600;700&family=Lexend+Zetta:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- BRAND DESIGN SYSTEM & TYPOGRAPHY --- */
+        body {
+            font-family: 'Lexend Zetta', sans-serif;
+            font-weight: 600;
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        button, input, select {
+            font-family: 'Lexend Zetta', sans-serif;
+            font-weight: 400;
+        }
+
+        /* --- LAYOUT WRAPPERS --- */
+        #sketch-container {
+            width: 100%;
+            max-width: 1920px;
+            height: 100vh;
+            display: flex;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        /* --- DISPLAY CANVAS AREA (Left Side) --- */
+        #canvas-container {
+            width: 80%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;  
+            overflow-y: auto;
+            padding: 60px 24px;
+            background-color: #e8e8e8;
+            box-sizing: border-box;
+        }
+
+        /* Centered Poem Container */
+        #poem-container {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start; 
+            border-left: 2px dashed #ccc; 
+            padding-top: 10px;
+            padding-bottom: 60px;
+        }
+
+        /* Poem Typography with synchronized, natural line-height across modes */
+        .poem-element {
+            display: block;
+            font-family: "EB Garamond", serif; 
+            font-weight: 400;
+            line-height: 1.4; /* Set to a comfortable, identical spacing ratio for both modes */
+            white-space: pre-wrap;
+            text-align: left; 
+            width: 100%;
+            box-sizing: border-box;
+            transition: padding-left 0.15s ease-out;
+        }
+
+        /* Mode Spacing Profiles */
+        .mode-paragraph {
+            margin-bottom: 2rem;
+        }
+
+        .mode-line {
+            margin-bottom: 0; /* Spacing handled entirely by line-height to stay perfectly consistent with para mode */
+        }
+
+        /* --- CONTROLS PANEL (Right Side) --- */
+        #controls-container {
+            height: 100%;
+            background-color: #f0f0f0;
+            padding: 24px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            border-radius: 0;
+            width: 20vw; 
+            min-width: 280px; 
+            max-width: 320px; 
+            border-left: 1px solid #e0e0e0;
+        }
+
+        .panel-header {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .panel-header h2 {
+            font-family: 'Lexend Zetta', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #151515;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        .control-group {
+            margin-bottom: 24px;
+        }
+
+        .control-label {
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.7em;
+            display: block;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        /* Neumorphic Controls */
+        .control-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #f0f0f0;
+            color: #151515;
+            cursor: pointer;
+            font-size: 0.7em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 9px 9px 16px rgba(0,0,0,0.16),
+                        -9px -9px 16px rgba(255,255,255,0.8);
+            text-align: center;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
+        .control-button:hover {
+            background-color: #e0e0e0;
+            color: #555;
+            box-shadow: 7px 7px 14px rgba(0,0,0,0.16),
+                        -7px -7px 14px rgba(255,255,255,0.8);
+        }
+
+        .control-button:active {
+            background-color: #d0d0d0;
+            color: #444;
+            box-shadow: 5px 5px 12px rgba(0,0,0,0.16),
+                       -5px -5px 12px rgba(255,255,255,0.8);
+        }
+
+        /* Tab Layout Toggles */
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-buttons .control-button {
+            flex: 1;
+        }
+
+        .tab-buttons .control-button.active-tab {
+            background-color: #d0d0d0;
+            color: #444;
+            box-shadow: inset 5px 5px 10px rgba(0,0,0,0.1),
+                        inset -5px -5px 10px rgba(255,255,255,0.7);
+        }
+
+        /* Inset Typography Text Area mapped to Inter */
+        .text-textarea {
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.1),
+                        inset -3px -3px 6px rgba(255,255,255,0.7);
+            color: #151515;
+            font-size: 0.8rem;
+            box-sizing: border-box;
+            resize: vertical;
+            line-height: 1.4;
+        }
+
+        .text-textarea:focus {
+            outline: none;
+            background-color: #d0d0d0;
+        }
+
+        /* Modular Minimal Sliders Track Control Rules */
+        .slider-group {
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .slider-label {
+            margin-bottom: 10px;
+            color: #151515;
+            font-size: 0.7em;
+            display: flex;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .slider-label span {
+            color: #666;
+            font-weight: 400;
+        }
+
+        .slider {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 2px;
+            background: #151515;
+            outline: none;
+            border-radius: 5px;
+        }
+
+        /* Geometric Thumb Dots: Squares with explicit 2px roundness */
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px; 
+            background: #151515;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px; 
+            background: #151515;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider::-webkit-slider-thumb:hover,
+        .slider::-moz-range-thumb:hover {
+            background: #777;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.16),
+                        -3px -3px 6px rgba(255,255,255,0.8);
+        }
+
+        .slider::-webkit-slider-thumb:active,
+        .slider::-moz-range-thumb:active {
+            background: #666;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.16),
+                       -2px -2px 4px rgba(255,255,255,0.8);
+        }
+
+        /* Unified Stacked Structural Action Stack Interface */
+        .controls-action-area {
+            margin-top: auto;
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px; 
+        }
+
+        .controls-action-area .control-button {
+            width: 100%; 
+            box-sizing: border-box;
+        }
+        
+        .controls-action-area .save-button {
+            background-color: #000; 
+            color: #fff; 
+            box-shadow: 5px 5px 12px rgba(0,0,0,0.3),
+                       -5px -5px 12px rgba(255,255,255,0.1);
+        }
+
+        .controls-action-area .save-button:hover {
+            background-color: #333;
+            box-shadow: 7px 7px 14px rgba(0,0,0,0.4),
+                        -7px -7px 14px rgba(255,255,255,0.2);
+        }
+
+        .controls-action-area .save-button:active {
+            background-color: #555;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.4),
+                        -3px -3px 6px rgba(255,255,255,0.2);
+        }
+
+        /* Brand Logo Container at the very bottom */
+        .panel-footer-logo {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .panel-footer-logo img {
+            max-width: 60%;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.05));
+        }
+
+        /* --- RESPONSIVE WORKFLOWS --- */
+        @media (max-width: 900px) {
+            #sketch-container {
+                flex-direction: column;
+            }
+            #canvas-container {
+                width: 100%;
+                height: 55vh;
+            }
+            #controls-container {
+                width: 100%;
+                max-width: 100%;
+                height: 45vh;
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+            }
+            .controls-action-area {
+                margin-top: 12px;
+                padding-bottom: 8px;
+            }
+            .panel-footer-logo {
+                margin-top: 12px;
+                padding-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sketch-container">
+        <!-- Render Canvas Container (Left Side) -->
+        <div id="canvas-container">
+            <div id="poem-container"></div>
+        </div>
+
+        <!-- System Controls Panel Container (Right Side) -->
+        <div id="controls-container">
+            <div class="panel-header">
+                <h2>NBG Poem Arrangement</h2>
+            </div>
+
+            <!-- Plain Text Input Area -->
+            <div class="control-group">
+                <span class="control-label">Input Poem</span>
+                <textarea id="poem-input" class="text-textarea" placeholder="Type or paste text content here...">For years,
+our independence,
+was sought.
+Nonviolently, we mostly fought.
+Though independence was very tough,
+Mere independence was not enough,
+As nation building was required.
+Many leaders were inspired.
+
+Some of the stalwarts from Gujarat
+Took education’s cause to heart.
+Inspired by Vallabhbhai Patel
+They understood the importance well.
+As a consequence we then see,
+The Ahmedabad Education Society.
+
+Thanks to these worthy seers
+Institutions were built over the years!
+The Ahmedabad IIM
+Was prominent among them.
+PRL, NID, CEPT
+And of course Ahmedabad University.
+Perhaps the greatest project of all,
+An institution standing tall.
+And very clearly what we see
+Is a broad ranging university.
+In order to have clarity of thought
+Interdisciplinary learning must be sought.
+
+This is the pillar of their strength.
+They are prepared to go to any length
+To give young minds the facility
+For deep knowledge and versatility.
+If each student acquires this
+It would indeed be sheer bliss.
+
+But problem solving is done in teams
+And therefore it certainly seems
+Different experts could be tapped
+But it would still be very apt
+To have generalists aboard
+To ensure the thinking’s broad.
+
+Some degree of versatility
+Will help us all clearly see.
+Problems should be anticipated
+Different views integrated.
+To me, it would clearly seem
+That any wide ranging team
+That is bold but circumspect
+And treats all members with respect
+Is very likely to succeed
+Wide ranging thought is the need.
+
+Applied science shows us how to succeed
+But humanities are what we need
+To ensure that what we do is right.
+Broad knowledge must be kept in sight.
+With the dawning of the nuclear age
+Many thought the knowledge sage.
+
+Indeed the benefits are there.
+They are now seen everywhere.
+Affordable energy that’s emissions free.
+Diagnostic tools, radiation therapy.
+And yet it would be only fair,
+To say the bomb was also there.
+
+It was not just Oppenheimer
+Who perceived a ticking timer.
+So far there’s been no nuclear war.
+But for how long can we be sure?
+We needed diplomacy, collaboration
+With each and every nuclear nation.
+
+It needed interdisciplinary skill
+Along with unrelenting will.
+With the advent of genetic modification
+Optimists had a sense of elation!
+But many others often doubted
+They felt that nature’s laws were flouted.
+
+If GMOs would run amok
+Society would then be struck.
+A sigh of relief was then heaved
+When a balance was achieved.
+But when good regulation’s tried
+It’s not just scientists who decide.
+
+A broader view is what we need
+And then of course we do succeed.
+Aldous Huxley saw the trends.
+In between we made amends.
+Since then a hundred years have passed
+The world is changing very fast.</textarea>
+            </div>
+
+            <!-- Arrangement Mode Tab Selectors -->
+            <div class="control-group">
+                <span class="control-label">Arrange By</span>
+                <div class="tab-buttons">
+                    <button type="button" id="tab-lines" class="control-button active-tab">Lines</button>
+                    <button type="button" id="tab-paragraphs" class="control-button">Paras</button>
+                </div>
+            </div>
+
+            <!-- Modulator Parameter Sliders -->
+            <div class="slider-group">
+                <label for="param-amplitude" class="slider-label">Amplitude <span id="val-amplitude">80px</span></label>
+                <input type="range" id="param-amplitude" class="slider" min="0" max="300" value="80">
+            </div>
+
+            <div class="slider-group">
+                <label for="param-frequency" class="slider-label">Frequency <span id="val-frequency">0.25</span></label>
+                <input type="range" id="param-frequency" class="slider" min="0.05" max="2" step="0.01" value="0.25">
+            </div>
+
+            <div class="slider-group">
+                <label for="param-phase" class="slider-label">1st Line Offset <span id="val-phase">0.0</span></label>
+                <input type="range" id="param-phase" class="slider" min="0" max="6.28" step="0.05" value="0">
+            </div>
+
+            <div class="slider-group">
+                <label for="param-size" class="slider-label">Font Size <span id="val-size">14px</span></label>
+                <input type="range" id="param-size" class="slider" min="12" max="36" value="14">
+            </div>
+
+            <!-- Combined Structural Equal-Width Stack Action Area -->
+            <div class="controls-action-area">
+                <button type="button" class="control-button" id="btn-randomize">
+                    Surprise Me
+                </button>
+                <button type="button" class="control-button save-button" id="btn-export">
+                   Export Config
+                </button>
+            </div>
+
+            <!-- Bottom Aligned Logo Component -->
+            <div class="panel-footer-logo">
+                <img src="data/HoK.png" alt="HoK Logo">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const poemInput = document.getElementById('poem-input');
+        const container = document.getElementById('poem-container');
+        const tabLines = document.getElementById('tab-lines');
+        const tabParagraphs = document.getElementById('tab-paragraphs');
+        const btnRandomize = document.getElementById('btn-randomize');
+        const btnExport = document.getElementById('btn-export');
+        
+        let arrangementMode = 'lines';
+
+        const sliders = {
+            amplitude: { input: document.getElementById('param-amplitude'), val: document.getElementById('val-amplitude'), unit: 'px' },
+            frequency: { input: document.getElementById('param-frequency'), val: document.getElementById('val-frequency'), unit: '' },
+            phase: { input: document.getElementById('param-phase'), val: document.getElementById('val-phase'), unit: '' },
+            size: { input: document.getElementById('param-size'), val: document.getElementById('val-size'), unit: 'px' }
+        };
+
+        function renderPoem() {
+            const text = poemInput.value;
+            container.innerHTML = '';
+
+            if (!text.trim()) return;
+
+            const isLineMode = (arrangementMode === 'lines');
+            let segments = [];
+
+            if (isLineMode) {
+                segments = text.split('\n');
+            } else {
+                segments = text.split(/\n\s*\n/);
+            }
+
+            const amp = parseFloat(sliders.amplitude.input.value);
+            const freq = parseFloat(sliders.frequency.input.value);
+            const phase = parseFloat(sliders.phase.input.value);
+            const fontSize = parseFloat(sliders.size.input.value);
+
+            segments.forEach((segmentText, index) => {
+                if (!isLineMode && segmentText.trim() === '') return;
+
+                const element = document.createElement('div');
+                element.classList.add('poem-element');
+                element.classList.add(isLineMode ? 'mode-line' : 'mode-paragraph');
+                
+                if (isLineMode && segmentText.trim() === '') {
+                    element.innerHTML = '&nbsp;';
+                } else {
+                    element.textContent = segmentText;
+                }
+                
+                element.style.fontSize = `${fontSize}px`;
+
+                const waveMultiplier = (Math.sin(index * freq + phase) + 1) / 2; 
+                const leftIndent = waveMultiplier * amp;
+                
+                element.style.paddingLeft = `${leftIndent}px`;
+                container.appendChild(element);
+            });
+        }
+
+        function setArrangementMode(mode) {
+            arrangementMode = mode;
+            if (mode === 'lines') {
+                tabLines.classList.add('active-tab');
+                tabParagraphs.classList.remove('active-tab');
+            } else {
+                tabParagraphs.classList.add('active-tab');
+                tabLines.classList.remove('active-tab');
+            }
+            renderPoem();
+        }
+
+        function handleRandomization() {
+            setArrangementMode(Math.random() > 0.5 ? 'lines' : 'paragraphs');
+
+            const randAmp = Math.floor(Math.random() * 150) + 30; 
+            const randFreq = parseFloat((Math.random() * (0.8 - 0.1) + 0.1).toFixed(2)); 
+            const randPhase = parseFloat((Math.random() * 6.28).toFixed(2)); 
+
+            sliders.amplitude.input.value = randAmp;
+            sliders.frequency.input.value = randFreq;
+            sliders.phase.input.value = randPhase;
+
+            ['amplitude', 'frequency', 'phase'].forEach(key => {
+                const item = sliders[key];
+                item.val.textContent = item.input.value + item.unit;
+            });
+
+            renderPoem();
+        }
+
+        function handleCSVExport() {
+            const amp = sliders.amplitude.input.value;
+            const freq = sliders.frequency.input.value;
+            const phase = sliders.phase.input.value;
+            const fontSize = sliders.size.input.value;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Index,Configuration_Property,Value\n";
+            csvContent += `1,Arrangement_Mode,${arrangementMode}\n`;
+            csvContent += `2,Amplitude_PX,${amp}\n`;
+            csvContent += `3,Frequency_Wavelength,${freq}\n`;
+            csvContent += `4,First_Line_Offset,${phase}\n`;
+            csvContent += `5,Font_Size_PX,${fontSize}\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const downloadLink = document.createElement("a");
+            downloadLink.setAttribute("href", encodedUri);
+            downloadLink.setAttribute("download", "poem_wave_config.csv");
+            document.body.appendChild(downloadLink);
+            
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        function init() {
+            poemInput.addEventListener('input', renderPoem);
+            tabLines.addEventListener('click', () => setArrangementMode('lines'));
+            tabParagraphs.addEventListener('click', () => setArrangementMode('paragraphs'));
+            btnRandomize.addEventListener('click', handleRandomization);
+            btnExport.addEventListener('click', handleCSVExport);
+
+            Object.keys(sliders).forEach(key => {
+                const item = sliders[key];
+                item.input.addEventListener('input', () => {
+                    item.val.textContent = item.input.value + item.unit;
+                    renderPoem();
+                });
+            });
+
+            renderPoem();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
