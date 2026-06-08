@@ -563,7 +563,7 @@ The world is changing very fast.</textarea>
                 
                 element.style.fontSize = `${fontSize}px`;
 
-                const waveMultiplier = (Math.sin(index * freq + phase) + 1) / 2; 
+                const waveMultiplier = (Math.sin(index * freq + phase - Math.PI / 2) + 1) / 2;
                 const leftIndent = waveMultiplier * amp;
                 
                 element.style.paddingLeft = `${leftIndent}px`;
