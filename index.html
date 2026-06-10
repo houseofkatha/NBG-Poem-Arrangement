@@ -496,6 +496,9 @@ The world is changing very fast.</textarea>
 
             <!-- Combined Structural Equal-Width Stack Action Area -->
             <div class="controls-action-area">
+                <button type="button" class="control-button" id="btn-organise">
+                    Organise Layout
+                </button>
                 <button type="button" class="control-button" id="btn-randomize">
                     Surprise Me
                 </button>
@@ -516,6 +519,7 @@ The world is changing very fast.</textarea>
         const container = document.getElementById('poem-container');
         const tabLines = document.getElementById('tab-lines');
         const tabParagraphs = document.getElementById('tab-paragraphs');
+        const btnOrganise = document.getElementById('btn-organise');
         const btnRandomize = document.getElementById('btn-randomize');
         const btnExport = document.getElementById('btn-export');
         
@@ -602,6 +606,26 @@ The world is changing very fast.</textarea>
             renderPoem();
         }
 
+        function handleOrganise() {
+            const elements = container.querySelectorAll('.poem-element');
+            elements.forEach((el, index) => {
+                const delay = index * 18;
+                el.style.transition = `padding-left 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${delay}ms`;
+                el.style.paddingLeft = '0px';
+            });
+
+            const totalDuration = elements.length * 18 + 600;
+            setTimeout(() => {
+                elements.forEach(el => {
+                    el.style.transition = 'padding-left 0.15s ease-out';
+                });
+                sliders.amplitude.input.value = 0;
+                sliders.amplitude.val.textContent = '0px';
+                sliders.phase.input.value = 0;
+                sliders.phase.val.textContent = '0.0';
+            }, totalDuration);
+        }
+
         function handleCSVExport() {
             const amp = sliders.amplitude.input.value;
             const freq = sliders.frequency.input.value;
@@ -630,6 +654,7 @@ The world is changing very fast.</textarea>
             poemInput.addEventListener('input', renderPoem);
             tabLines.addEventListener('click', () => setArrangementMode('lines'));
             tabParagraphs.addEventListener('click', () => setArrangementMode('paragraphs'));
+            btnOrganise.addEventListener('click', handleOrganise);
             btnRandomize.addEventListener('click', handleRandomization);
             btnExport.addEventListener('click', handleCSVExport);
 
